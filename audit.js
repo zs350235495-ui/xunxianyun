@@ -33,7 +33,9 @@ const requiredFiles = [
   'articles/openwrt-tproxy-router-gateway-airport-ladder-2026.html',
   'articles/bgp-iepl-latency-optimization-protocol-guide-2026.html',
   'articles/2026-airport-ladder-mobile-travel-guide.html',
-  'articles/2026-airport-ladder-academic-research-guide.html'
+  'articles/2026-airport-ladder-academic-research-guide.html',
+  'articles/2026-4k-liumeiti-didiyanchi-jiedian-zhinan.html',
+  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html'
 ];
 
 let hasError = false;
@@ -51,13 +53,25 @@ for (const relPath of requiredFiles) {
 // 2. 检查 302 隔离合规系统专属规范 (go.html 与 robots.txt)
 console.log('\n🔒 正在审计 302 隔离与搜索引擎策略...');
 
-// 2.1 robots.txt 严禁设置 Disallow /go (避免 Bing Webmaster Tools 报 Blocked 错误)
+// 2.1 robots.txt 必须包含 Disallow: /go/ 防止爬虫顺着 302 中转路径流出站外权重
 const robotsTxt = fs.readFileSync(path.join(cwd, 'robots.txt'), 'utf8');
-if (/disallow:\s*\/go/i.test(robotsTxt)) {
-  console.error(`❌ [robots.txt 违规] 严禁在 robots.txt 中 Disallow /go 或 /go.html，会导致 Bing 搜索引擎严重报错！`);
+if (!/disallow:\s*\/go\//i.test(robotsTxt)) {
+  console.error(`❌ [robots.txt 违规] robots.txt 缺少 Disallow: /go/，无法锁住站内权重！`);
   hasError = true;
 } else {
-  console.log(`✅ [robots.txt 合规] 未对 /go 或 /go.html 进行 Disallow 拦截，符合合规静默收录规范`);
+  console.log(`✅ [robots.txt 合规] 已配置 Disallow: /go/，防止爬虫跟踪站内 302 中转路径流失权重`);
+}
+
+// 读取 _redirects 中定义的 /go/<brand> 302 路由集合
+const redirectsContent = fs.readFileSync(path.join(cwd, '_redirects'), 'utf8');
+const validGoPaths = new Set();
+for (const line of redirectsContent.split(/\r?\n/)) {
+  const trimmed = line.trim();
+  if (!trimmed || trimmed.startsWith('#')) continue;
+  const parts = trimmed.split(/\s+/);
+  if (parts[0] && parts[0].startsWith('/go/') && parts[0] !== '/go/*') {
+    validGoPaths.add(parts[0]);
+  }
 }
 
 // 2.2 go.html 头部必须严格包含 noindex, nofollow 元标签
@@ -88,15 +102,15 @@ const htmlFiles = [
   'articles/openwrt-tproxy-router-gateway-airport-ladder-2026.html',
   'articles/bgp-iepl-latency-optimization-protocol-guide-2026.html',
   'articles/2026-airport-ladder-mobile-travel-guide.html',
-  'articles/2026-airport-ladder-academic-research-guide.html'
+  'articles/2026-airport-ladder-academic-research-guide.html',
+  'articles/2026-4k-liumeiti-didiyanchi-jiedian-zhinan.html',
+  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html'
 ];
 const forbiddenPatterns = [/\?aff=/i, /\?ref=/i, /href="#"/, /href=""/];
 const allowedExternalPrefixes = [
   'https://xunxianyuan.org',
   'https://schema.org',
-  'https://t.me',
-  'https://123pps01.huanqiutiaff.com',
-  'https://pinghaolian.cc'
+  'https://t.me'
 ];
 
 for (const file of htmlFiles) {
@@ -120,20 +134,29 @@ for (const file of htmlFiles) {
       }
     }
 
-    // 检查所有 /go.html?id= 跳转链接是否严格附加 rel="nofollow sponsored noopener noreferrer"
-    const goLinkRegex = /<a\s+[^>]*href="[^"]*go\.html\?id=[^"]*"[^>]*>/g;
+    // 检查所有 /go/* 跳转链接是否严格附加 nofollow/noopener/noreferrer、target="_blank" 且在 _redirects 中存在映射
+    const goLinkRegex = /<a\s+[^>]*href="(\/go\/[^"]+)"[^>]*>/g;
     let goMatch;
     let goCount = 0;
     while ((goMatch = goLinkRegex.exec(content)) !== null) {
       goCount++;
       const tag = goMatch[0];
-      if (!tag.includes('rel="nofollow sponsored noopener noreferrer"')) {
-        console.error(`❌ [缺少合规 rel] ${file} 中的 302 隔离链接缺少 rel="nofollow sponsored noopener noreferrer": ${tag}`);
+      const goPath = goMatch[1];
+      if (!validGoPaths.has(goPath)) {
+        console.error(`❌ [未定义 302 路径] ${file} 中的中转链接 ${goPath} 未在 _redirects 中配置 302 规则！`);
+        hasError = true;
+      }
+      if (!/rel="[^"]*\bnofollow\b[^"]*"/.test(tag) || !/rel="[^"]*\bnoopener\b[^"]*"/.test(tag) || !/rel="[^"]*\bnoreferrer\b[^"]*"/.test(tag)) {
+        console.error(`❌ [缺少合规 rel] ${file} 中的 302 隔离链接缺少 rel="nofollow ... noopener noreferrer": ${tag}`);
+        hasError = true;
+      }
+      if (!tag.includes('target="_blank"')) {
+        console.error(`❌ [缺少 target] ${file} 中的 302 隔离链接缺少 target="_blank": ${tag}`);
         hasError = true;
       }
     }
     if (goCount > 0) {
-      console.log(`  [OK] 检测到 ${goCount} 处安全 302 隔离链接，全部严格附加 rel="nofollow sponsored noopener noreferrer"`);
+      console.log(`  [OK] 检测到 ${goCount} 处安全 302 隔离链接 (/go/*)，全部有效且严格附加 rel 与 target="_blank"`);
     }
   }
 
@@ -165,6 +188,9 @@ for (const file of htmlFiles) {
       // 站内相对或绝对路径检查
       let targetPath;
       const cleanUrl = url.split('?')[0].split('#')[0];
+      if (url.startsWith('/go/') && validGoPaths.has(cleanUrl)) {
+        continue;
+      }
       if (url.startsWith('/')) {
         let localTarget = cleanUrl.replace(/^\//, '');
         if (localTarget === '') localTarget = 'index.html';

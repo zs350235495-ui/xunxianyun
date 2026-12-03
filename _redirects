@@ -1,10 +1,21 @@
 # ==============================================================================
-# 云朵巡线员 AFF 推广链接 302 重定向与合规隔离规则
-# 支持平台: Cloudflare Pages / Netlify
-# 状态码: 302 临时重定向 (Found / Temporary Redirect)
+# 云朵巡线员 Cloudflare Pages 原生重定向配置 (_redirects)
+# 部署位置: 站点根目录 (/_redirects)
 # ==============================================================================
-
-# 1. 路径风格 /go/xxx 302 重定向
+#
+# 【关于 301 永久重定向的 Cloudflare Pages 平台说明】
+# 1. /index.html -> / : Cloudflare Pages 的 Clean URLs 功能原生自动将 /index.html
+#    规范化跳转至 / ；若在 _redirects 中手动添加 "/index.html / 301" 会触发 CF Pages
+#    规则校验器的 "Infinite loop detected" 循环拦截警告，因此交由平台原生处理。
+# 2. www.xunxianyuan.org -> xunxianyuan.org : Cloudflare Pages _redirects 语法规定
+#    源路径 [source] 必须以 "/" 开头，不支持包含域名的跨主机规则。请直接在 Cloudflare
+#    控制台 [规则 (Rules) -> Redirect Rules / Bulk Redirects] 配置：
+#    匹配 Hostname equals "www.xunxianyuan.org" -> 动态 301 跳转至
+#    concat("https://xunxianyuan.org", http.request.uri.path)（保留 Query String）。
+#
+# ==============================================================================
+# 站内 /go/<品牌名> -> 真实推广地址 (302 临时重定向，包装外部推广链接)
+# ==============================================================================
 /go/huanqiuti     https://123pps01.huanqiutiaff.com/#/?code=j5VBUvw0  302
 /go/dalaoyun      https://ppsvip01.dalaoyunaff.com/#/?code=Iz1GlCVa   302
 /go/yunjiexian    https://pp01.yunjiexianaff.com/#/?code=6Y9vSMcc     302
@@ -26,53 +37,8 @@
 /go/jly           https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO     302
 /go/guangnianti   https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
 /go/gnt           https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
+/go/pinghaolian   https://pinghaolian.cc/a/6urgqa32                   302
+/go/phl           https://pinghaolian.cc/a/6urgqa32                   302
 
-# 2. 查询参数风格 /go.html?id=xxx 与 /go?id=xxx 302 重定向 (Netlify)
-/go.html id=huanqiuti     https://123pps01.huanqiutiaff.com/#/?code=j5VBUvw0  302
-/go.html id=dalaoyun      https://ppsvip01.dalaoyunaff.com/#/?code=Iz1GlCVa   302
-/go.html id=yunjiexian    https://pp01.yunjiexianaff.com/#/?code=6Y9vSMcc     302
-/go.html id=shandianshu   https://ppsvip01.shandianshuaff.com/#/?code=QbLF8tjB 302
-/go.html id=shenxing      https://pps123.shenxingaff.com/#/?code=6tQ7zHUc     302
-/go.html id=liulianyun    https://123pp01.liulianyunaff.com/#/?code=MsZP3u7G  302
-/go.html id=kexinyun      https://everett7623.kosingaff.com/#/?code=sFKkfEYs  302
-/go.html id=kosing        https://everett7623.kosingaff.com/#/?code=sFKkfEYs  302
-/go.html id=sujie         https://pygllc.speedworldaff.cc/#/?code=kcoensXG    302
-/go.html id=speedworld    https://pygllc.speedworldaff.cc/#/?code=kcoensXG    302
-/go.html id=kuaili        https://fanxiaobin.kuailiaff.com/#/?code=e0cAmK7F   302
-/go.html id=bianyuan      https://wep.edgenovaaff.com/#/?code=mLLL6h6F        302
-/go.html id=edgenova      https://wep.edgenovaaff.com/#/?code=mLLL6h6F        302
-/go.html id=yuntu         https://super.ytjcok.org/#/register?code=poKwFVtv   302
-/go.html id=ytjc          https://super.ytjcok.org/#/register?code=poKwFVtv   302
-/go.html id=kunpeng       https://kunpengjiasu.com/#/register?code=WPugVZUe   302
-/go.html id=shunyun       https://ddd.jichang.best/#/register?code=nldUZaYc   302
-/go.html id=jilianyun     https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO     302
-/go.html id=jly           https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO     302
-/go.html id=guangnianti   https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
-/go.html id=gnt           https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
-
-/go id=huanqiuti          https://123pps01.huanqiutiaff.com/#/?code=j5VBUvw0  302
-/go id=dalaoyun           https://ppsvip01.dalaoyunaff.com/#/?code=Iz1GlCVa   302
-/go id=yunjiexian         https://pp01.yunjiexianaff.com/#/?code=6Y9vSMcc     302
-/go id=shandianshu        https://ppsvip01.shandianshuaff.com/#/?code=QbLF8tjB 302
-/go id=shenxing           https://pps123.shenxingaff.com/#/?code=6tQ7zHUc     302
-/go id=liulianyun         https://123pp01.liulianyunaff.com/#/?code=MsZP3u7G  302
-/go id=kexinyun           https://everett7623.kosingaff.com/#/?code=sFKkfEYs  302
-/go id=kosing             https://everett7623.kosingaff.com/#/?code=sFKkfEYs  302
-/go id=sujie              https://pygllc.speedworldaff.cc/#/?code=kcoensXG    302
-/go id=speedworld         https://pygllc.speedworldaff.cc/#/?code=kcoensXG    302
-/go id=kuaili             https://fanxiaobin.kuailiaff.com/#/?code=e0cAmK7F   302
-/go id=bianyuan           https://wep.edgenovaaff.com/#/?code=mLLL6h6F        302
-/go id=edgenova           https://wep.edgenovaaff.com/#/?code=mLLL6h6F        302
-/go id=yuntu              https://super.ytjcok.org/#/register?code=poKwFVtv   302
-/go id=ytjc               https://super.ytjcok.org/#/register?code=poKwFVtv   302
-/go id=kunpeng            https://kunpengjiasu.com/#/register?code=WPugVZUe   302
-/go id=shunyun            https://ddd.jichang.best/#/register?code=nldUZaYc   302
-/go id=jilianyun          https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO     302
-/go id=jly                https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO     302
-/go id=guangnianti        https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
-/go id=gnt                https://gnt001.gntvipaff.cc/#/?code=PQhPFDhO        302
-/go id=pinghaolian        https://pinghaolian.cc/a/6urgqa32                   302
-/go id=phl                https://pinghaolian.cc/a/6urgqa32                   302
-
-# 3. 兜底回落规则 (未匹配到的 /go/* 请求无缝由 /go.html 处理)
+# 兜底回落：未在上方显式匹配的 /go/* 路径交由带 noindex 的 /go.html 处理
 /go/*             /go.html                                            200
