@@ -35,7 +35,8 @@ const requiredFiles = [
   'articles/2026-airport-ladder-mobile-travel-guide.html',
   'articles/2026-airport-ladder-academic-research-guide.html',
   'articles/2026-4k-liumeiti-didiyanchi-jiedian-zhinan.html',
-  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html'
+  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html',
+  'articles/tls-fingerprint-obfuscation-long-link-stability-2027.html'
 ];
 
 let hasError = false;
@@ -104,7 +105,8 @@ const htmlFiles = [
   'articles/2026-airport-ladder-mobile-travel-guide.html',
   'articles/2026-airport-ladder-academic-research-guide.html',
   'articles/2026-4k-liumeiti-didiyanchi-jiedian-zhinan.html',
-  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html'
+  'articles/2026-laopai-jichang-tuijian-keyan-kaifa-wending-zhinan.html',
+  'articles/tls-fingerprint-obfuscation-long-link-stability-2027.html'
 ];
 const forbiddenPatterns = [/\?aff=/i, /\?ref=/i, /href="#"/, /href=""/];
 const allowedExternalPrefixes = [
